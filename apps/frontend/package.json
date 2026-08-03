@@ -2,6 +2,13 @@
   "name": "frontend",
   "private": true,
   "version": "0.0.1",
+
+   "description": "CMS FaceID AI frontend and desktop shell",
+  "homepage": "https://github.com/techanta6-tech/cms_faceid_ai",
+  "author": {
+    "name": "CMS FaceID",
+    "email": "support@cmsfaceid.local"
+  },
   "type": "module",
   "main": "main.cjs",
   "scripts": {
@@ -11,7 +18,7 @@
     "clean": "rm -rf dist server.js",
     "lint": "eslint . && tsc --noEmit",
     "electron:dev": "electron .",
-    "electron:build": "vite build && electron-builder"
+    "electron:build": "vite build && electron-builder && node -e \"fs.rmSync('dist-electron/win-unpacked', { recursive: true, force: true })\""
   },
   "dependencies": {
     "@google/genai": "^2.4.0",
@@ -66,11 +73,11 @@
     "win": {
       "target": [
         "nsis"
-      ]
+       ],
+      "signAndEditExecutable": false
     },
     "linux": {
       "target": [
-        "deb",
         "AppImage"
       ]
     }

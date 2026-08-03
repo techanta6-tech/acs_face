@@ -1,5 +1,7 @@
 # --- Build stage ---
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
+
+RUN apk add --no-cache p7zip squashfs-tools gcompat
 
 WORKDIR /app
 
@@ -20,13 +22,13 @@ COPY apps/frontend ./apps/frontend
 ARG VITE_WS_URL
 ENV VITE_WS_URL=$VITE_WS_URL
 
-# Build frontend
+# Build frontend web & Electron desktop app
 RUN yarn workspace frontend build
 
 # --- Serve stage using Nginx ---
 FROM nginx:alpine
 
-# Copy built files
+# Copy built web files
 COPY --from=builder /app/apps/frontend/dist /usr/share/nginx/html
 
 # Copy Nginx config for frontend on port 3035
