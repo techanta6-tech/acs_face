@@ -17,5 +17,21 @@
     "strictBindCallApply": false,
     "forceConsistentCasingInFileNames": true,
     "noFallthroughCasesInSwitch": true
-  }
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "src/camera/**/*",
+    "src/channel/**/*",
+    "src/events/**/*",
+    "src/human/**/*",
+    "src/human-list/**/*",
+    "src/location/**/*",
+    "src/lovad/**/*",
+    "src/media/**/*",
+    "src/meeting/**/*",
+    "src/prisma/cms-prisma.service.ts",
+    "src/prisma/dvms-prisma.service.ts",
+    "src/prisma/lcms-prisma.service.ts"
+  ]
 }

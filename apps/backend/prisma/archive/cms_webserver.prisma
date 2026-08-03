@@ -1,0 +1,173 @@
+// Archive of old cms_webserver.prisma
+generator client {
+  provider      = "prisma-client-js"
+  output        = "../generated/cms_webserver"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("CMS_WEBSERVER_DATABASE_URL")
+}
+
+enum user_type_enum {
+  GUEST
+  EMPLOYEE
+  RESIDENT
+}
+
+enum user_status_enum {
+  ACTIVE
+  INACTIVE
+  BLOCKED
+}
+
+enum connection_mode_enum {
+  PASSIVE
+  ACTIVE_TCP
+  P2P
+}
+
+enum device_status_enum {
+  ONLINE
+  OFFLINE
+  ERROR
+}
+
+enum appointment_status_enum {
+  PENDING
+  CHECKED_IN
+  COMPLETED
+  EXPIRED
+  CANCELLED
+}
+
+enum detection_type_enum {
+  QR_CODE
+  FACE
+  FINGERPRINT
+  CARD
+  UNKNOWN
+}
+
+enum verification_status_enum {
+  SUCCESS
+  FAILED_UNKNOWN_USER
+  FAILED_EXPIRED
+  FAILED_INVALID_QR
+}
+
+enum sync_action_enum {
+  ADD_USER
+  UPDATE_FACE
+  DELETE_USER
+  UPDATE_QR
+}
+
+enum sync_status_enum {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+model users {
+  id                 String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  qr_code            String            @unique @db.VarChar(255)
+  is_face_registered Boolean           @default(false)
+  avatar_url         String?
+  device_user_id     Int?              @unique
+  full_name          String?           @db.VarChar(255)
+  phone_number       String?           @db.VarChar(50)
+  email              String?           @db.VarChar(255)
+  user_type          user_type_enum?
+  status             user_status_enum? @default(ACTIVE)
+  created_at         DateTime          @default(now()) @db.Timestamptz(6)
+  updated_at         DateTime          @default(now()) @updatedAt @db.Timestamptz(6)
+
+  appointments     appointments[]
+  detection_logs   detection_logs[]
+  device_sync_logs device_sync_logs[]
+
+  @@index([qr_code], map: "idx_users_qr_code")
+  @@index([device_user_id], map: "idx_users_device_user_id")
+  @@map("users")
+}
+
+model devices {
+  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  device_number   Int?                  @default(1)
+  name            String?               @db.VarChar(255)
+  ip_address      String?               @db.VarChar(50)
+  port            Int?                  @default(5005)
+  password        Int?                  @default(0)
+  connection_mode connection_mode_enum? @default(PASSIVE)
+  mac_address     String?               @db.VarChar(50)
+  serial_number   String?               @db.VarChar(100)
+  status          device_status_enum?   @default(OFFLINE)
+  last_online_at  DateTime?             @db.Timestamptz(6)
+  created_at      DateTime              @default(now()) @db.Timestamptz(6)
+  updated_at      DateTime              @default(now()) @updatedAt @db.Timestamptz(6)
+
+  detection_logs   detection_logs[]
+  device_sync_logs device_sync_logs[]
+
+  @@map("devices")
+}
+
+model appointments {
+  id            String                   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  user_id       String                   @db.Uuid
+  is_checked_in Boolean                  @default(false)
+  check_in_at   DateTime?                @db.Timestamptz(6)
+  start_time    DateTime?                @db.Timestamptz(6)
+  end_time      DateTime?                @db.Timestamptz(6)
+  status        appointment_status_enum? @default(PENDING)
+  host_name     String?                  @db.VarChar(255)
+  purpose       String?
+  created_at    DateTime                 @default(now()) @db.Timestamptz(6)
+  updated_at    DateTime                 @default(now()) @updatedAt @db.Timestamptz(6)
+
+  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([user_id], map: "idx_appointments_user_id")
+  @@index([status], map: "idx_appointments_status")
+  @@map("appointments")
+}
+
+model detection_logs {
+  id                  String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  device_id           String?                   @db.Uuid
+  user_id             String?                   @db.Uuid
+  detected_at         DateTime                  @default(now()) @db.Timestamptz(6)
+  detection_type      detection_type_enum?
+  snapshot_url        String?
+  raw_event_xml       String?
+  qr_code_scanned     String?                   @db.VarChar(255)
+  verification_status verification_status_enum?
+  created_at          DateTime                  @default(now()) @db.Timestamptz(6)
+
+  device devices? @relation(fields: [device_id], references: [id], onDelete: SetNull)
+  user   users?   @relation(fields: [user_id], references: [id], onDelete: SetNull)
+
+  @@index([detected_at(sort: Desc)], map: "idx_detection_logs_detected_at")
+  @@index([device_id], map: "idx_detection_logs_device_id")
+  @@index([user_id], map: "idx_detection_logs_user_id")
+  @@map("detection_logs")
+}
+
+model device_sync_logs {
+  id            String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  device_id     String            @db.Uuid
+  user_id       String?           @db.Uuid
+  sync_action   sync_action_enum?
+  status        sync_status_enum? @default(PENDING)
+  error_message String?
+  synced_at     DateTime?         @db.Timestamptz(6)
+  created_at    DateTime          @default(now()) @db.Timestamptz(6)
+
+  device devices @relation(fields: [device_id], references: [id], onDelete: Cascade)
+  user   users?   @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@index([device_id, status], map: "idx_device_sync_logs_device_status")
+  @@map("device_sync_logs")
+}

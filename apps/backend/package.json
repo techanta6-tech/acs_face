@@ -8,11 +8,9 @@
     "start:dev": "yarn prisma:generate && node ../../node_modules/@nestjs/cli/bin/nest.js start --watch",
     "start:dev:nogen": "node ../../node_modules/@nestjs/cli/bin/nest.js start --watch",
     "start:prod": "node dist/main",
-    "prisma:generate": "node run-prisma.js generate --schema=prisma/lcms.prisma && node run-prisma.js generate --schema=prisma/dvms.prisma && node run-prisma.js generate --schema=prisma/cms_webserver.prisma",
-    "prisma:push": "node run-prisma.js db push --schema=prisma/lcms.prisma --accept-data-loss --skip-generate && node run-prisma.js db push --schema=prisma/dvms.prisma --accept-data-loss --skip-generate && node run-prisma.js db push --schema=prisma/cms_webserver.prisma --accept-data-loss --skip-generate",
-    "prisma:studio:lcms": "node run-prisma.js studio --schema=prisma/lcms.prisma",
-    "prisma:studio:dvms": "node run-prisma.js studio --schema=prisma/dvms.prisma",
-    "prisma:studio:cms": "node run-prisma.js studio --schema=prisma/cms_webserver.prisma"
+    "prisma:generate": "node run-prisma.js generate --schema=prisma/schema.prisma",
+    "prisma:push": "node run-prisma.js db push --schema=prisma/schema.prisma --accept-data-loss --skip-generate",
+    "prisma:studio": "node run-prisma.js studio --schema=prisma/schema.prisma"
   },
   "dependencies": {
     "@microsoft/signalr": "^10.0.0",
@@ -23,6 +21,7 @@
     "@nestjs/websockets": "^11.1.28",
     "@prisma/client": "^5.10.0",
     "dotenv": "^17.2.3",
+    "koffi": "^3.1.4",
     "prisma": "^5.10.0",
     "reflect-metadata": "^0.2.1",
     "rxjs": "^7.8.1",

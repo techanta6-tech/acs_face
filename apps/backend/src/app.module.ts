@@ -1,28 +1,15 @@
 import { Module } from '@nestjs/common';
 import { PrismaModule } from './prisma/prisma.module';
-import { EventsModule } from './events/events.module';
-import { HumanModule } from './human/human.module';
-import { HumanListModule } from './human-list/human-list.module';
-import { CameraModule } from './camera/camera.module';
-import { ChannelModule } from './channel/channel.module';
-import { LocationModule } from './location/location.module';
-import { MeetingModule } from './meeting/meeting.module';
-import { MediaController } from './media/media.controller';
-import { LovadModule } from './lovad/lovad.module';
+import { FaceAcsModule } from './face-acs/face-acs.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
     PrismaModule,
-    EventsModule,
-    HumanModule,
-    HumanListModule,
-    CameraModule,
-    ChannelModule,
-    LocationModule,
-    MeetingModule,
-    LovadModule,
+    FaceAcsModule,
+    UserModule,
   ],
-  controllers: [MediaController],
+  controllers: [],
 })
 export class AppModule {}
 
